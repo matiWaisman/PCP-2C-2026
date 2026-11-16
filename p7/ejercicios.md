@@ -534,28 +534,27 @@ No es válida, para la traza $\emptyset, (\{b\})^\omega$ se cumple el antecedent
 
 # Ejercicio 7 
 
-### a) Exclusión mutua: un solo thread está en la sección crítica a la vez
+### a) Exclusión mutua: un solo thread está en la sección crítica a la vez (Safety)
 $\Box\neg(critical_1 \land critical_2)$
 
-### b) Permanencia finita: ningún thread se queda en la sección crítica para siempre.
+### b) Permanencia finita: ningún thread se queda en la sección crítica para siempre (Liveness)
 $\neg\Diamond\Box critical_1 \land \neg\Diamond\Box critical_2$
 
-### c) Ausencia de inanición: si un thread pide el lock, eventualmente entra a la sección crítica.
+### c) Ausencia de inanición: si un thread pide el lock, eventualmente entra a la sección crítica (Liveness)
 $\Box(request_1 \rightarrow \Diamond critical_1) \land \Box(request_2 \rightarrow \Diamond critical_2)$
 
-### d) Acceso alternado: los threads se turnan estrictamente para entrar a la sección crítica.
+### d) Acceso alternado: los threads se turnan estrictamente para entrar a la sección crítica (Safety)
 Supongo que $critical_i$ sigue valiendo en el instante en que vale $release_i$ (el thread llama a `unlock()` desde dentro de la sección crítica), por eso el $\mathbf{U}$ se evalúa desde la posición siguiente.
 
 $\Box\big(release_1 \rightarrow \bigcirc(\neg critical_1 \,\mathbf{U}\, critical_2)\big) \land \Box\big(release_2 \rightarrow \bigcirc(\neg critical_2 \,\mathbf{U}\, critical_1)\big)$
 
-### e) Si el thread 1 pide el lock infinitas veces, entra a la sección crítica infinitas veces.
+### e) Si el thread 1 pide el lock infinitas veces, entra a la sección crítica infinitas veces (Liveness)
 $\Box\Diamond request_1 \rightarrow \Box\Diamond critical_1$
 
-### f) Si a partir de algún momento el thread 1 pide el lock sin parar, entra a la sección crítica
-infinitas veces.
+### f) Si a partir de algún momento el thread 1 pide el lock sin parar, entra a la sección crítica infinitas veces (Liveness)
 $\Diamond\Box request_1 \rightarrow \Box\Diamond critical_1$
 
-### g) Mientras el thread 1 espera, el thread 2 entra a la sección crítica a lo sumo una vez.
+### g) Mientras el thread 1 espera, el thread 2 entra a la sección crítica a lo sumo una vez (Safety)
 
 TODO
 
@@ -903,13 +902,21 @@ Exclusion mutua va a ser: $\Box\neg(\text{critical}_0 \land \text{critical}_1)$
 Ausencia de inanicion: 
 $\Box\Diamond\text{critical}_0 \land \Box\Diamond\text{critical}_1$
 
-Ausencia de Deadlock: TODO
+Ausencia de Deadlock (dos alternativas para este modelo):
+
+1. Si algún thread espera, eventualmente alguno entra a la sección crítica:
+
+   $\Box\big((\text{wait}_0 \lor \text{wait}_1) \rightarrow \Diamond(\text{critical}_0 \lor \text{critical}_1)\big)$
+
+2. No ocurre que, desde algún momento, ambos threads queden en espera para siempre:
+
+   $\neg\Diamond\Box(\text{wait}_0 \land \text{wait}_1)$
 
 Exclusion mutua se cumple porque ningún estado del LTS tiene `p4` y `q4` a la vez. Para entrar a `p4` hace falta `y2 = 0 ∨ y1 < y2`, y para entrar a `q4` hace falta `y1 = 0 ∨ y2 < y1`. Si ambos tuvieran `y ≠ 0`, las dos condiciones serían `y1 < y2` e `y2 < y1`, que no pueden valer juntas.
 
 Ausencia de inanicion asumiendo un scheduler fair se cumple porque todo el LTS forma la misma componente terminal, por lo que podemos asumir que se va a pasar por todos los estados infinitas veces. 
 
-Ausencia de Deadlock: TODO. 
+Ausencia de Deadlock se cumple porque los únicos pasos que pueden bloquearse son los `await`, así que para tener deadlock ambos threads tendrían que estar esperando y ninguna de las dos condiciones podría valer. Si ambos están en `wait`, los valores de `y1` e `y2` son positivos y distintos: el último thread que hizo su asignación dejó su variable igual a la del otro más 1, y mientras esperan ninguno modifica esos valores. Entonces vale `y1 < y2` o `y2 < y1`, por lo que al menos uno de los dos `await` está habilitado. Si alguno no está en `wait`, su siguiente paso tampoco lo bloquea. Por lo tanto siempre hay alguna transición posible y no hay deadlock, sin necesidad de asumir un scheduler fair.
 
 # Ejercicio 14 
 Si no tienen buffer los LTS de cada uno van a ser: 
