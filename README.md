@@ -2,7 +2,7 @@
 
 Material de la materia: resoluciones de las prácticas, laboratorios, simulacros de parcial y el machete del segundo parcial.
 
-> Las resoluciones son de un alumno y pueden tener errores. Intentá resolver cada ejercicio por tu cuenta antes de mirarlas.
+> Repositorio con ejercicios de las guías que resolví mientras cursaba la materia el segundo cuatrimestre del 2026, puede haber algún ejercicio que esté mal. No es un reemplazo a las clases ni a las consultas en clase. Si encontrás algo que no te gusta podés abrir un PR ;).
 
 ## Contenido
 
