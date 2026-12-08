@@ -22,9 +22,9 @@
 #grid(
   columns: 1fr,
   rows: (auto, 1fr),
-  ..content-box([#include "guía5.typ"], full-height: false),
+  ..content-box([#include "guia5.typ"], full-height: false),
   grid.hline(stroke: gray),
-  ..content-box([#include "guía6.typ"]),
+  ..content-box([#include "guia6.typ"]),
 )
 
 #pagebreak()
@@ -33,7 +33,7 @@
 #grid(
   columns: 1fr,
   rows: (auto, 1fr),
-  ..content-box([#include "guía7.typ"], full-height: false),
+  ..content-box([#include "guia7.typ"], full-height: false),
   grid.hline(stroke: gray),
-  ..content-box([#include "guía8.typ"]),
+  ..content-box([#include "guia8.typ"]),
 )

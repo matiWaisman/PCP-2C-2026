@@ -11,7 +11,6 @@ import Control.Concurrent.STM
     )
 import Control.Monad (forever)
 
-
 data Tipo = Urgente | Comun
 type Llamada = Int
 
@@ -42,7 +41,7 @@ encolarse referenciaCola capacidad llamada = do
 llamar :: Centro -> Tipo -> Llamada -> IO ()
 llamar centro tipo llamada = do
     case tipo of
-        Urgente -> atomically $ do 
+        Urgente -> atomically $ 
             encolarse (colaUrgente centro) (capacidad centro) llamada
         Comun -> atomically $
             encolarse (colaComun centro) (capacidad centro) llamada

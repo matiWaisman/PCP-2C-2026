@@ -1,13 +1,18 @@
+# Compilados y archivos del sistema
 *.class
+.DS_Store
+
+# Configuración del editor
+.vscode/
 
 # Archivos generados por Maven en el laboratorio de estructuras concurrentes
-labo-estructuras-concurrentes/laboEstructurasLockFree/target/
-labo-estructuras-concurrentes/laboEstructurasLockFree/.tmp/
-labo-estructuras-concurrentes/laboEstructurasLockFree/.mvn/wrapper/maven-wrapper.jar
+labos/estructuras-lockfree/target/
+labos/estructuras-lockfree/.tmp/
+labos/estructuras-lockfree/.mvn/wrapper/maven-wrapper.jar
 
-settings.json 
-
-/p6/clase-14-10.md
-/p5/clase-14-oct.md
+# Apuntes personales de clase
+notas.md
+/practicas/05-stm/clase-14-oct.md
+/practicas/06-pasaje-de-mensajes/clase-14-10.md
 
 tp

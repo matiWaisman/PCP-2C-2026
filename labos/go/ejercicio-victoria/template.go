@@ -1,7 +1,6 @@
 package main
 
 import (
-	"container/list"
 	"fmt"
 	"math/rand"
 	"time"
@@ -10,8 +9,8 @@ import (
 // En este caso usamos el mismo struct para representar pedidos de faros y carrocerias porque no hace
 // falta diferenciarlos a fines de este ejercicio.
 type Pedido struct {
-	colaboradorID int // Se utiliza para el print en el método Victoria
-	terminado     chan struct{}
+	colaboradorID int           // Se utiliza para el print en el método Victoria
+	terminado     chan struct{} // Avisa que Victoria recibió la pieza.
 }
 
 type Taller struct {
@@ -29,23 +28,23 @@ func NuevoTaller() *Taller {
 }
 
 func (t *Taller) TraerFaro(colaboradorID int) {
-	var canalRespuesta chan struct {} = make(chan struct{})
+	var canalRespuesta chan struct{} = make(chan struct{}, 1)
 	pedido := Pedido{
 		colaboradorID: colaboradorID,
-		terminado: canalRespuesta,
+		terminado:     canalRespuesta,
 	}
 	t.faros <- pedido
-	<- canalRespuesta
+	<-canalRespuesta
 }
 
 func (t *Taller) TraerCarroceria(colaboradorID int) {
-	var canalRespuesta chan struct {} = make(chan struct{})
+	var canalRespuesta chan struct{} = make(chan struct{}, 1)
 	pedido := Pedido{
 		colaboradorID: colaboradorID,
-		terminado: canalRespuesta,
+		terminado:     canalRespuesta,
 	}
 	t.carrocerias <- pedido
-	<- canalRespuesta
+	<-canalRespuesta
 }
 
 func armarUnidad() {
@@ -56,53 +55,32 @@ func (t *Taller) Victoria(cantidadAutos int) {
 	canalFaros := t.faros
 	canalCarrocerias := t.carrocerias
 	cantidadFarosRecibidos := 0
-	colaCarrocerias := list.New()
-	colaFaros := list.New()
-	colaADespertar := list.New()
 	autosArmados := 0
-	for autosArmados < cantidadAutos{
-		if cantidadFarosRecibidos == 2 && canalCarrocerias == nil{
-			// Tenemos los materiales para laburar 
+	for autosArmados < cantidadAutos {
+		if cantidadFarosRecibidos == 2 && canalCarrocerias == nil {
+			// Tenemos los materiales para laburar
 			armarUnidad()
 			autosArmados += 1
 			cantidadFarosRecibidos = 0
 			canalFaros = t.faros
 			canalCarrocerias = t.carrocerias
-			for i := 0; i < 2; i++ {
-				colaADespertar.PushBack(colaFaros.Remove(colaFaros.Front()))
-			}
-			colaADespertar.PushBack(colaCarrocerias.Remove(colaCarrocerias.Front()))
 			if autosArmados == cantidadAutos {
 				break
 			}
 		}
-		aDespertar := colaADespertar.Front()
-		var canalDespertar chan struct{}
-		if aDespertar != nil {
-			canalDespertar = aDespertar.Value.(chan struct{})
-		}
-
-		select{
-		case pedido := <- canalFaros:
-			cantidadFarosRecibidos += 1 
+		select {
+		case pedido := <-canalFaros:
+			cantidadFarosRecibidos += 1
 			if cantidadFarosRecibidos == 2 {
-				canalFaros = nil 
+				canalFaros = nil
 			}
-			colaFaros.PushBack(pedido.terminado)
+			pedido.terminado <- struct{}{}
 			fmt.Printf("Faro recibido de colaborador %d\n", pedido.colaboradorID)
-		
-		case pedido := <- canalCarrocerias:
-			canalCarrocerias = nil 
-			colaCarrocerias.PushBack(pedido.terminado)
+
+		case pedido := <-canalCarrocerias:
+			canalCarrocerias = nil
+			pedido.terminado <- struct{}{}
 			fmt.Printf("Carroceria recibido de colaborador %d\n", pedido.colaboradorID)
-			
-		case canalDespertar <- struct{}{}:
-			colaADespertar.Remove(aDespertar)	
 		}
-	}
-	// Despierto a los ultimos 3 manualmente 
-	for colaADespertar.Len() > 0 {
-		canalDespertar := colaADespertar.Remove(colaADespertar.Front()).(chan struct{})
-		canalDespertar <- struct{}{}
 	}
 }
